@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Insert Unique Questions - Drug Inspector Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .content {
+            margin-bottom: 30px;
+        }
+
+        .info-box {
+            background: #f0f4ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .question-summary {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .question-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .question-item .label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .question-item .value {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #d0d0d0;
+        }
+
+        .status-box {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .status-box.show {
+            display: block;
+        }
+
+        .status-box.success {
+            background: #f0fdf4;
+            border-color: #86efac;
+        }
+
+        .status-box.error {
+            background: #fef2f2;
+            border-color: #fca5a5;
+        }
+
+        .status-box.loading {
+            background: #f0f4ff;
+            border-color: #bfdbfe;
+        }
+
+        .status-icon {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .status-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .status-box.success .status-title {
+            color: #22c55e;
+        }
+
+        .status-box.error .status-title {
+            color: #ef4444;
+        }
+
+        .status-box.loading .status-title {
+            color: #667eea;
+        }
+
+        .status-message {
+            font-size: 14px;
+            color: #333;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #667eea;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 0.6s linear infinite;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .result-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 13px;
+        }
+
+        .result-table th,
+        .result-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .result-table th {
+            background: #f5f5f5;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .result-table td {
+            color: #666;
+        }
+
+        .result-table .count {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .warning {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #92400e;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Insert Unique Questions</h1>
+            <p>Drug Inspector 26 Exam Platform</p>
+        </div>
+
+        <div class="content">
+            <div class="info-box">
+                <strong>What this does:</strong> Fixes your test series so each has unique questions instead of duplicates. Each series will have 100 hard-level questions.
+            </div>
+
+            <div class="question-summary">
+                <div class="question-item">
+                    <span class="label">Pharmacology & Drug Analysis:</span>
+                    <span class="value">100 questions</span>
+                </div>
+                <div class="question-item">
+                    <span class="label">Drug Legislation & Regulations:</span>
+                    <span class="value">100 questions</span>
+                </div>
+                <div class="question-item">
+                    <span class="label">Quality Control:</span>
+                    <span class="value">100 questions</span>
+                </div>
+                <div class="question-item">
+                    <span class="label">Total Questions:</span>
+                    <span class="value">300 new questions</span>
+                </div>
+            </div>
+
+            <div class="warning">
+                ⚠️ <strong>Important:</strong> This will delete old duplicate questions from the 3 test series and insert new unique questions. This action cannot be undone. Make sure you want to proceed.
+            </div>
+
+            <div class="button-group">
+                <button class="btn-primary" id="insertBtn" onclick="insertQuestions()">
+                    Start Insertion
+                </button>
+                <button class="btn-secondary" onclick="location.reload()">
+                    Clear
+                </button>
+            </div>
+
+            <div id="statusBox" class="status-box">
+                <div class="status-icon" id="statusIcon"></div>
+                <div class="status-title" id="statusTitle"></div>
+                <div class="status-message" id="statusMessage"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function insertQuestions() {
+            const btn = document.getElementById('insertBtn');
+            const statusBox = document.getElementById('statusBox');
+
+            btn.disabled = true;
+
+            updateStatus('loading', 'Inserting Questions', '<span class="spinner"></span>Processing... This may take a minute.');
+
+            try {
+                const response = await fetch('/api/admin/insert-unique-questions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    let message = '✅ All unique questions have been inserted successfully!\n\n';
+                    message += 'Series Summary:\n';
+                    message += '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n';
+                    
+                    if (data.summary && Array.isArray(data.summary)) {
+                        data.summary.forEach(item => {
+                            message += `${item.title}: ${item.count} questions\n`;
+                        });
+                    }
+                    
+                    message += '\nDetails:\n';
+                    message += `• Pharmacology & Analysis: ${data.details.pharmacologyAnalysis} questions\n`;
+                    message += `• Jurisprudence: ${data.details.jurisprudence} questions\n`;
+                    message += `• Quality Control: ${data.details.qualityControl} questions\n`;
+                    message += `• Total Inserted: ${data.details.total} questions\n\n`;
+                    message += '✨ Your test series now have UNIQUE questions!\n';
+                    message += '🌍 Check your app: https://drug-inspector-platform.vercel.app/exams';
+
+                    updateStatus('success', '✅ Success!', message);
+                } else {
+                    updateStatus('error', '❌ Error', `Failed to insert questions:\n${data.error}\n\nDetails: ${JSON.stringify(data.details)}`);
+                }
+            } catch (error) {
+                updateStatus('error', '❌ Error', `Network error: ${error.message}\n\nMake sure your app is running locally.`);
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function updateStatus(type, title, message) {
+            const statusBox = document.getElementById('statusBox');
+            const statusIcon = document.getElementById('statusIcon');
+            const statusTitle = document.getElementById('statusTitle');
+            const statusMessage = document.getElementById('statusMessage');
+
+            statusBox.className = `status-box show ${type}`;
+            
+            if (type === 'success') {
+                statusIcon.textContent = '✅';
+            } else if (type === 'error') {
+                statusIcon.textContent = '❌';
+            } else if (type === 'loading') {
+                statusIcon.textContent = '⏳';
+            }
+
+            statusTitle.textContent = title;
+            statusMessage.innerHTML = message;
+        }
+    </script>
+</body>
+</html>
